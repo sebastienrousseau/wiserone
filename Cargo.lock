@@ -398,9 +398,9 @@ dependencies = [
 
 [[package]]
 name = "euxis-commons"
-version = "0.0.8"
+version = "0.0.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d2e0be83a0d0c0c4d7d4549389085f79f0ff0037b1c2f47f1cfd13e01eae92cb"
+checksum = "5fc280f4abcbbb3b453818482c3689639cab5e2a29e827ad8d2d712cf133f3ee"
 dependencies = [
  "getrandom",
  "serde",
@@ -857,9 +857,9 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "rlg"
-version = "0.0.18"
+version = "0.0.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "32419ca49de7998a7c98c013db47ca3032e83b160eb488345ef474e1a61a74d9"
+checksum = "3482001e738f73ae51a801eac9116d707de0845ead7d80885595e4fd3d21b857"
 dependencies = [
  "config",
  "crossbeam-queue",
