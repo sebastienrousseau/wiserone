@@ -398,9 +398,9 @@ dependencies = [
 
 [[package]]
 name = "euxis-commons"
-version = "0.0.8"
+version = "0.0.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d2e0be83a0d0c0c4d7d4549389085f79f0ff0037b1c2f47f1cfd13e01eae92cb"
+checksum = "5fc280f4abcbbb3b453818482c3689639cab5e2a29e827ad8d2d712cf133f3ee"
 dependencies = [
  "getrandom",
  "serde",
@@ -857,9 +857,9 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "rlg"
-version = "0.0.18"
+version = "0.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "32419ca49de7998a7c98c013db47ca3032e83b160eb488345ef474e1a61a74d9"
+checksum = "0d079b5abcff8e5be8b4841f465b2313fb799926d9de14acd27e3969177a0207"
 dependencies = [
  "config",
  "crossbeam-queue",
@@ -870,6 +870,7 @@ dependencies = [
  "log",
  "parking_lot",
  "regex",
+ "rlg-core",
  "ryu",
  "serde",
  "serde_json",
@@ -877,6 +878,16 @@ dependencies = [
  "toml",
  "tracing-core",
  "version_check",
+]
+
+[[package]]
+name = "rlg-core"
+version = "0.0.23"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5a6eabb29d7e610c45e84ab7c59ae7e21d69997525849e838d5af963c93b8ac8"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
