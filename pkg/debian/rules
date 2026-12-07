@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	cargo build --locked --release --bin wiserone
+
+override_dh_auto_test:
+	cargo test --locked
+
+override_dh_auto_install:
+	make -f GNUmakefile PREFIX=/usr DESTDIR=debian/wiserone install

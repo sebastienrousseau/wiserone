@@ -171,7 +171,9 @@
     "zmij"
   ],
   "images": [
-    "gcr.io/oss-fuzz-base/base-builder-rust"
+    "gcr.io/distroless/static-debian12",
+    "gcr.io/oss-fuzz-base/base-builder-rust",
+    "rust"
   ],
   "tools": [
     "cargo-audit",

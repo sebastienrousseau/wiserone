@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+
+pkgname=wiserone
+pkgver=0.0.25
+pkgrel=1
+pkgdesc="Daily quote CLI and pure-Rust HTML renderer matching wiserone.com"
+arch=('x86_64' 'aarch64')
+url="https://wiserone.com"
+license=('Apache-2.0' 'MIT')
+depends=('gcc-libs')
+makedepends=('cargo')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/sebastienrousseau/$pkgname/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "$pkgname-$pkgver"
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd "$pkgname-$pkgver"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    cargo build --frozen --release --bin wiserone
+    cargo run --frozen --example gen_assets -- target/assets
+}
+
+check() {
+    cd "$pkgname-$pkgver"
+    cargo test --frozen
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    install -Dm755 target/release/wiserone "$pkgdir/usr/bin/wiserone"
+    install -Dm644 -t "$pkgdir/usr/share/man/man1" target/assets/man/*.1
+    install -Dm644 target/assets/completions/wiserone.bash "$pkgdir/usr/share/bash-completion/completions/wiserone"
+    install -Dm644 target/assets/completions/_wiserone "$pkgdir/usr/share/zsh/site-functions/_wiserone"
+    install -Dm644 target/assets/completions/wiserone.fish "$pkgdir/usr/share/fish/vendor_completions.d/wiserone.fish"
+    install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-APACHE"
+    install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/$pkgname/LICENSE-MIT"
+}

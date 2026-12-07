@@ -72,6 +72,7 @@ jobs:
         run: |
           python3 scripts/release_notes.py --check
           scripts/release_preflight.sh --msrv
+          scripts/release_preflight.sh --versions
           shellcheck scripts/*.sh .clusterfuzzlite/build.sh
 
       # AGENTS.md §7.3 & §11: README template compliance and dependency
@@ -461,10 +462,53 @@ jobs:
       - name: 📐 Check complexity against the baseline
         run: python3 scripts/complexity_check.py
 
+  # Reproducible .crate source packaging and digest-pinned container image
+  # smoke verification (REPO-STANDARD.md §5 / C5.L2 & C5.L3).
+  packaging:
+    name: 📦 Reproducible Package & Container
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout copy A
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: a
+          persist-credentials: false
+
+      - name: Checkout copy B
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: b
+          persist-credentials: false
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+
+      - name: Verify reproducible crate archive across distinct paths
+        run: |
+          set -euo pipefail
+          for d in a b; do
+            (cd "$d" && cargo package --offline --locked --no-verify -q)
+            (cd "$d/target/package" && sha256sum -- *.crate) > "$d.sums"
+          done
+          cat a.sums
+          diff -u a.sums b.sums
+
+      - name: Build and run distroless static container image
+        working-directory: a
+        run: |
+          set -euo pipefail
+          docker build -t wiserone:ci .
+          docker run --rm wiserone:ci --version
+          docker run --rm wiserone:ci daily quotes/quotes.json
+
   ci-gate:
     name: 🎯 CI Gate
     runs-on: ubuntu-latest
-    needs: [preflight, test-matrix, security, docs, benchmarks, complexity, msrv, docs-lint, fuzz]
+    needs: [preflight, test-matrix, security, docs, benchmarks, complexity, msrv, docs-lint, fuzz, packaging]
     if: always()
     steps:
       - name: Check all jobs
@@ -503,6 +547,10 @@ jobs:
           fi
           if [[ "${{ needs.complexity.result }}" != "success" ]]; then
             echo "❌ Complexity ceilings failed"
+            exit 1
+          fi
+          if [[ "${{ needs.packaging.result }}" != "success" ]]; then
+            echo "❌ Reproducible package and container checks failed"
             exit 1
           fi
           echo "🎉 All CI checks passed successfully!"

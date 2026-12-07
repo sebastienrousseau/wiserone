@@ -37,6 +37,8 @@ table below before recording a new baseline.
 | :--- | :--- | :--- | :--- |
 | `google/clusterfuzzlite/actions/build_fuzzers` & `run_fuzzers` | action (`.github/workflows/fuzz.yml`) | 2026-12-07 | Pre-approved portfolio fuzzing standard (`AGENTS.md` section 6.1) for continuous PR coverage-guided fuzzing |
 | `gcr.io/oss-fuzz-base/base-builder-rust` | container image (`.clusterfuzzlite/Dockerfile`) | 2026-12-07 | Pre-approved ClusterFuzzLite Rust builder image (`AGENTS.md` section 6.1), pinned by SHA-256 digest |
+| `rust` | container image (`Dockerfile`) | 2026-12-07 | Maintainer-approved (`D1` Option B) multi-arch static `musl` builder image (`rust:1.100-slim-bookworm`), pinned by SHA-256 digest |
+| `gcr.io/distroless/static-debian12` | container image (`Dockerfile`) | 2026-12-07 | Maintainer-approved (`D1` Option B) non-root distroless static runtime image (`nonroot`), pinned by SHA-256 digest |
 
 ## Recent reductions
 

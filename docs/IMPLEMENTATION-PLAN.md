@@ -45,55 +45,56 @@ Rules baked into this shape:
 | --- | --- |
 | Status | Accepted |
 | As of | 2026-12-07 |
-| Baseline | `sebastienrousseau/wiserone` at `00a9384` (tag `v0.0.23`), branch `feat/v0.0.24` |
+| Baseline | `sebastienrousseau/wiserone` at `1515e48` (tag `v0.0.24`), branch `feat/v0.0.25` |
 | Scope | `wiserone` CLI and Rust library repository (`sebastienrousseau/wiserone`) |
 | Owner | Sebastien Rousseau |
-| Next review | At the `0.0.25` release or 2027-01-06, whichever comes first |
-| Plan version | 1 (history in section 15) |
+| Next review | At the `0.0.26` release or 2027-01-06, whichever comes first |
+| Plan version | 2 (history in section 15) |
 | View | [`docs/IMPLEMENTATION-PLAN.md`](IMPLEMENTATION-PLAN.md) |
 
 ## 1. Status
 
 ### Status on 2026-12-07
 
-Branch `feat/v0.0.24` fixes the `i686-pc-windows-gnu` and
-`x86_64-pc-windows-gnu` cross-link failure (`cannot find -lsynchronization`
-in `cross 0.2.5`'s 2022 MinGW container) that halted `v0.0.23` (`00a9384`)
-before publication, and ships the full M1 standards, security
-(`serde_json >= 1.0.157`), ClusterFuzzLite, dependency ratchet,
-`GNUmakefile`, and REUSE 3.3 package as `0.0.24`. Once `feat/v0.0.24`
-merges and `v0.0.24` is tagged and published, `0.0.25` (M2) evaluates
-replacing `csv` with an in-house RFC 4180 reader for the fixed six-column
-quote schema.
+`wiserone 0.0.24` (`v0.0.24`, `1515e48`) shipped and passed post-publish
+audit across all 23 release assets and crates.io. Following maintainer
+approval of decision `D1` Option B, branch `feat/v0.0.25` lands `WP-P1`: a
+digest-pinned static `musl` distroless `Dockerfile`, `pkg/` distribution
+recipes (`aur`, `brew`, `debian`, `nix`, `rpm`), `docs/packaging.md` with
+Repology tracking, and a blocking CI job verifying reproducible `.crate`
+archives and container execution, raising `audit_compliance.py` to
+`candidate_tier: L2` (`22/24`, `92%`) and the category average to `9.0 / 10`.
 
 | Measure | Value | How it was measured |
 | --- | --- | --- |
-| Latest published release | `v0.0.22` (`v0.0.23` halted before publish; `0.0.24` prepared on `feat/v0.0.24`) | `gh release list --limit 1` and `crates.io/api/v1/crates/wiserone` (`max_version: 0.0.22`) on 2026-12-07 (VERIFIED) |
-| Category average | 8.7 / 10 (9 categories scored; C5 packaging scored 6/10 without `pkg/` distro generators) | Section 7, scored on 2026-12-07 |
+| Latest published release | `v0.0.24` (`0.0.25` prepared on `feat/v0.0.25`) | `scripts/release_audit.sh v0.0.24 --expect 1515e48` and `crates.io/api/v1/crates/wiserone/0.0.24` (`200`) on 2026-12-07 (VERIFIED) |
+| Category average | 9.0 / 10 (9 categories scored; C5 lifted from 6 to 9 with `Dockerfile`, `pkg/`, `docs/packaging.md`, and reproducibility CI) | Section 7, scored on 2026-12-07 |
+| Portfolio compliance audit | `candidate_tier: L2` (`22/24` signals, `92%`, `0` missing target L2 signals) | `audit_compliance.py --roots /Users/seb/Code/Public/Rust/wiserone` on 2026-12-07 (VERIFIED) |
 | OpenSSF Scorecard | 8.4 / 10 (14 of 18 checks at 10/10) | `curl -sS https://api.securityscorecards.dev/projects/github.com/sebastienrousseau/wiserone` (`date: 2026-12-07T02:35:52Z`, VERIFIED) |
 | Open Dependabot / code / secret alerts | 0 / 0 / 0 | `gh api repos/sebastienrousseau/wiserone/{dependabot,code-scanning,secret-scanning}/alerts?state=open --jq length` on 2026-12-07 (VERIFIED) |
-| Open issues / PRs | 0 open issues, 0 open Dependabot PRs (`#199` and `#205`-`#207` closed via `#208`) | `gh issue list --state open`, `gh pr list --state open` on 2026-12-07 (VERIFIED) |
+| Open issues / PRs | 0 open issues, 0 open Dependabot PRs | `gh issue list --state open`, `gh pr list --state open` on 2026-12-07 (VERIFIED) |
 | Native vulnerability audit | 0 vulnerabilities, 0 warnings (`serde_json >= 1.0.157` in root and `fuzz/`) | `cargo audit --no-fetch --deny warnings` on `Cargo.lock` and `fuzz/Cargo.lock` on 2026-12-07 (VERIFIED) |
 | Test suite | 146 passed (141 unit/integration + 5 doctests), 0 failed; 92% line-coverage floor | `cargo test --locked --workspace --all-features` on 2026-12-07 (VERIFIED) |
 | Complexity backlog | 0 offenders across 259 measured functions | `python3 scripts/complexity_check.py` on 2026-12-07 (VERIFIED) |
-| Dependency baseline | 22 actions, 145 crates (root `Cargo.lock`: 142, down from 150), 1 image, 8 tools | `python3 scripts/dependency_check.py` on 2026-12-07 (VERIFIED) |
+| Dependency baseline | 22 actions, 145 crates (root `Cargo.lock`: 142, down from 150), 3 images, 8 tools | `python3 scripts/dependency_check.py` on 2026-12-07 (VERIFIED) |
 | REUSE 3.3 compliance | 100% of tracked files carry copyright and SPDX licence metadata | `reuse lint` on 2026-12-07 (VERIFIED) |
 | Live corpus parity | 228 quotes, 0 drift against `wiserone.com/quotes.json` | `./scripts/verify-corpus.sh` on 2026-12-07 (VERIFIED) |
 
 | Milestone or work item | State | Evidence | What is left |
 | --- | --- | --- | --- |
-| M1 / WP-H1 Clear `serde_json` advisories, fold `#205`-`#207` and `#199`, drop unused `mockall`, forbid `unsafe_code` | DONE | Merged in PR `#208` (`00a9384`); `#205`-`#207` and `#199` closed | Nothing |
-| M1 / WP-G1 `.compliance.yml`, ClusterFuzzLite, stable seed replay, dependency baseline ratchet, blocking `test.yml`, and Windows GNU host MinGW-w64 release link fix | DONE | Merged in PR `#208` (`00a9384`) + `release.yml` fix on `feat/v0.0.24` | Verify `release.yml` `workflow_dispatch` dry-run across all 20 targets |
-| M1 / WP-D1 Root governance (`AGENTS.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`), `GNUmakefile`, `KEYS.asc`, `CHANGELOG.md`, `REUSE.toml`, VHS `.github/demo.gif`, canonical `README.md`, and plan | DONE | Merged in PR `#208` (`00a9384`) + `0.0.24` notes on `feat/v0.0.24` | Merge `feat/v0.0.24` and cut signed tag `v0.0.24` |
-| M2 / WP-S1 Replace `csv` crate with an in-house RFC 4180 6-column reader | NEXT | Scheduled for `0.0.25`; `docs/DEPENDENCIES.md` shrink candidate | Write differential corpus tests against `quotes/quotes.csv`, implement reader, ratchet `dependency-baseline.json` |
-| M3 / WP-P1 Add `pkg/` packaging descriptors and container recipe (`C5`) | OPEN | `audit_compliance.py` `C5.L2` / `C5.L3` gap (VERIFIED) | Requires maintainer decision D1 on container base image approval (`AGENTS.md` section 11) |
+| M1 / WP-H1 Clear `serde_json` advisories, fold `#205`-`#207` and `#199`, drop unused `mockall`, forbid `unsafe_code` | DONE | Merged in PR `#208` (`00a9384`), shipped in `v0.0.24` (`1515e48`) | Nothing |
+| M1 / WP-G1 `.compliance.yml`, ClusterFuzzLite, stable seed replay, dependency baseline ratchet, blocking `test.yml`, and Windows GNU host MinGW-w64 release link fix | DONE | Merged in PRs `#208` and `#209`, shipped in `v0.0.24` (`1515e48`) | Nothing |
+| M1 / WP-D1 Root governance (`AGENTS.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`), `GNUmakefile`, `KEYS.asc`, `CHANGELOG.md`, `REUSE.toml`, VHS `.github/demo.gif`, canonical `README.md`, and plan | DONE | Merged in PRs `#208` and `#209`, shipped in `v0.0.24` (`1515e48`) | Nothing |
+| M2 / WP-P1 Digest-pinned container image (`Dockerfile`), `pkg/` distribution descriptors, `docs/packaging.md`, and reproducible `.crate` + container CI gate | DONE | Implemented on `feat/v0.0.25` after maintainer approval of `D1` Option B | Pass CI on `feat/v0.0.25` PR, merge, and push signed tag `v0.0.25` |
+| M3 / WP-S1 Replace `csv` crate with an in-house RFC 4180 6-column reader | NEXT | Scheduled for `0.0.26`; `docs/DEPENDENCIES.md` shrink candidate | Write differential corpus tests against `quotes/quotes.csv`, implement reader, ratchet `dependency-baseline.json` |
 
-**Next:** Verify all 20 targets via `release.yml` `workflow_dispatch`
-dry-run on `feat/v0.0.24`, merge the `feat/v0.0.24` PR, and push signed
-tag `v0.0.24`.
+**Next:** Open the `feat/v0.0.25` pull request, confirm all CI checks
+(including `📦 Reproducible Package & Container` and `Fuzz (ClusterFuzzLite)`)
+pass, merge into `main`, and cut signed tag `v0.0.25`.
 
 ### Earlier status
 
+- 2026-12-07: `v0.0.24` (`1515e48`, PR `#209`) published across all 20 binary targets and crates.io, fixing the `*-pc-windows-gnu` MinGW-w64 link issue that halted `v0.0.23` (`00a9384`, PR `#208`) and landing all M1 hygiene, ClusterFuzzLite, dependency ratchet, `GNUmakefile`, REUSE 3.3, and governance standards.
 - 2026-12-06: PR `#204` merged on `main` (`64af0f5`), upgrading `rlg` to `0.0.23` and moving `pin-project-lite` off yanked `0.2.18` onto `0.2.19`.
 - 2026-11-06: `v0.0.22` released, removing unused `xtask` and adding `cargo deny` checks for `fuzz/Cargo.toml`.
 
@@ -101,16 +102,15 @@ tag `v0.0.24`.
 
 ### Open
 
-| ID | Question | Options | Recommendation | Blocks |
-| --- | --- | --- | --- | --- |
-| D1 | Should `wiserone` ship a container image (`Dockerfile`) and `pkg/` distribution manifests, given its maintenance-mode single-site scope in `ROADMAP.md`? | A: Keep `wiserone` distributed via crates.io and 20 pre-built GitHub Release archives (including static `musl`) without a container image; B: Approve digest-pinned `rust` and `gcr.io/distroless/static-debian12` base images plus `pkg/` recipes | Option A while `wiserone` remains a local CLI/library for `wiserone.com`; choose Option B only if containerized execution or distro submission is desired (`AGENTS.md` section 11.2) | WP-P1 |
+No open owner decisions remain.
 
 ### Made
 
 | ID | Decision | Date | Effect on the plan |
 | --- | --- | --- | --- |
+| D1 | Approve Option B: digest-pinned `rust` (`rust:1.100-slim-bookworm`) and `gcr.io/distroless/static-debian12` (`nonroot`) container base images plus `pkg/` distribution recipes | 2026-12-07 | Unblocks `WP-P1` for `0.0.25`, records both base images in `docs/DEPENDENCIES.md` and `dependency-baseline.json`, and lifts `audit_compliance.py` to `candidate_tier: L2` (`C5.L2` and `C5.L3` green) |
 | D2 | Declare `tier: L2`, `criticality: standard`, `owner: sebastienrousseau` in `.compliance.yml` | 2026-12-07 | Matches `AGENTS.md` section 5.1 (`L3` and `core` are never inferred) and `ROADMAP.md` maintenance-mode scope, while still landing `AGENTS.md`, `GNUmakefile`, `KEYS.asc`, ClusterFuzzLite, and REUSE 3.3 in M1 |
-| D3 | Keep iteration version at `0.0.23` on `feat/v0.0.23` until `v0.0.23` is tagged and published | 2026-12-07 | `v0.0.22` is the latest tag and crates.io release (`0.0.23` on `main` has not been tagged yet, matching PR `#204`); preserves strict `+0.0.1` progression without skipping `0.0.23` |
+| D3 | Preserve strict `+0.0.1` tag immutability (`v0.0.22` -> `v0.0.23` -> `v0.0.24` -> `v0.0.25`) | 2026-12-07 | Left halted `v0.0.23` untouched per `AGENTS.md` section 1.7, published `v0.0.24` across all 20 targets, and scheduled `WP-P1` on `feat/v0.0.25` |
 
 ## 3. Summary
 
@@ -119,26 +119,28 @@ tag `v0.0.24`.
   proleptic Gregorian ordinal, and renders WCAG 2.2 AAA HTML pages and
   `sitemap.xml`. This plan tracks its compliance with `~/Code/AGENTS.md`
   and `REPO-STANDARD.md` and schedules targeted dependency reduction.
-- **Where it stands:** 8.7 / 10 average across 9 scored categories on
-  `feat/v0.0.23` (up from 54% `L0` on `audit_compliance.py` at `64af0f5`),
-  with OpenSSF Scorecard at 8.4 / 10 live and 0 complexity offenders across
-  259 functions; held back mainly by `C5` (distro/container packaging,
-  6 / 10, gated on decision D1) and single-maintainer Scorecard ceilings
-  (`Code-Review`, `Contributors`).
-- **What changes:** M1 (`0.0.23`) clears `RUSTSEC-2026-0649` and
-  `RUSTSEC-2026-0650`, drops 8 unused crates (`mockall` closure) and 1
-  unused action (`codecov-action`), adds ClusterFuzzLite, stable seed
+- **Where it stands:** 9.0 / 10 average across 9 scored categories on
+  `feat/v0.0.25` (up from 54% `L0` on `audit_compliance.py` at `64af0f5` to
+  92% `L2`), with OpenSSF Scorecard at 8.4 / 10 live and 0 complexity
+  offenders across 259 functions; held below 10/10 mainly by single-maintainer
+  Scorecard ceilings (`Code-Review`, `Contributors`) and pending downstream
+  distribution submissions.
+- **What changes:** M1 (`0.0.24`) cleared `RUSTSEC-2026-0649` and
+  `RUSTSEC-2026-0650`, dropped 8 unused crates (`mockall` closure) and 1
+  unused action (`codecov-action`), and added ClusterFuzzLite, stable seed
   replay, `dependency_check.py`, `GNUmakefile`, `AGENTS.md`, `SECURITY.md`,
   `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `KEYS.asc`, `REUSE.toml`, and VHS
-  `.github/demo.gif`. M2 (`0.0.24`) replaces `csv` in-house to shrink the
+  `.github/demo.gif`. M2 (`0.0.25`) adds the digest-pinned static distroless
+  `Dockerfile`, `pkg/` recipes, `docs/packaging.md`, and `.crate`
+  reproducibility CI. M3 (`0.0.26`) replaces `csv` in-house to shrink the
   runtime lockfile further.
 - **Why now:** Two `serde_json` advisories published on 2026-12-06 turned
   `cargo audit` red on `Cargo.lock` and `fuzz/Cargo.lock`, three companion
   crate updates (`dtt`, `oxml`, `vrd`) and rolling issue `#199` were open,
-  and missing root governance files kept `audit_compliance.py` at `L0`.
-- **Cost:** One release (`0.0.23`) to land all M1 hygiene, CI gates, and
-  documentation standards, followed by one optional small release
-  (`0.0.24`) for WP-S1.
+  and missing governance and `C5` packaging artefacts kept
+  `audit_compliance.py` below target tier `L2`.
+- **Cost:** Two completed maintenance releases (`0.0.24` for M1 and `0.0.25`
+  for M2 packaging), followed by one small release (`0.0.26`) for `WP-S1`.
 
 ## 4. Commercial lens
 
@@ -217,10 +219,10 @@ domain rotation parity, safety, and complexity hygiene.
 | # | Category | Score | Evidence for the score | Gate that holds it |
 | --- | --- | --- | --- | --- |
 | C1 | Identity and README | 9 | Conforms to `README-TEMPLATE.md`, VHS `.github/demo.gif` + `.github/demo.tape`, MSRV policy table, CI-checked install snippets and MSRV statements; Scorecard live at 8.4 (below 9.0 due to single-maintainer ceilings) | `🔍 Pre-flight Checks` (`validate_readme.py`, `release_preflight.sh --msrv`) |
-| C2 | Documentation | 9 | `docs/` root, `DEVELOPMENT.md`, `ARCHITECTURE.md`, `POLICIES.md`, `DEPENDENCIES.md`, `COMPARISON.md`, `BENCHMARKS.md`, `MIGRATION.md`, `ASSURANCE.md`, `VERIFY.md`, `TESTING.md`, `USER-GUIDE.md`, `IMPLEMENTATION-PLAN.md`, 2 ADRs, rustdoc deployed to `docs.wiserone.com` with `-D warnings` and SEO check, `lychee` link check | `📚 Documentation & Examples`, `📝 Docs lint`, `🧪 Document` |
+| C2 | Documentation | 9 | `docs/` root, `DEVELOPMENT.md`, `ARCHITECTURE.md`, `POLICIES.md`, `DEPENDENCIES.md`, `COMPARISON.md`, `BENCHMARKS.md`, `MIGRATION.md`, `ASSURANCE.md`, `VERIFY.md`, `packaging.md`, `TESTING.md`, `USER-GUIDE.md`, `IMPLEMENTATION-PLAN.md`, 2 ADRs, rustdoc deployed to `docs.wiserone.com` with `-D warnings` and SEO check, `lychee` link check | `📚 Documentation & Examples`, `📝 Docs lint`, `🧪 Document` |
 | C3 | Build and install UX | 10 | `cargo` native build/test/install, `Makefile` (`make verify`, `make demo`), `GNUmakefile` (`PREFIX`, `DESTDIR`), build-time `clap_mangen` manpages and `clap_complete` completions, CI staging smoke test | `🧪 Test Suite (ubuntu-latest, stable)` (`Smoke-test Unix install contract`) |
 | C4 | Releases and pre-built binaries | 10 | Signed annotated tags (`v0.0.1`..`v0.0.22`), `CHANGELOG.md`, `docs/releases/vX.Y.Z.md`, blocking `release_preflight.sh`, `workflow_dispatch` dry-run + OIDC auth check, 20 pre-built targets (including static `musl`), `SHA256SUMS`, CycloneDX SBOM, SLSA provenance bundle, post-publish `release_audit.sh` | `🧪 Release` (`guard`, `build`, `extras`, `release`, `crate`, `audit`) |
-| C5 | Packaging and distribution | 6 | Published to crates.io via OIDC and ships 20 target tarballs on GitHub Releases, but has no `Dockerfile`, `pkg/` distro recipes, or Repology tracking (blocked on decision D1) | `🧪 Release` (`crate`) |
+| C5 | Packaging and distribution | 9 | Published to crates.io via OIDC, 20 target tarballs on GitHub Releases, digest-pinned static `musl` distroless `Dockerfile`, `pkg/` recipes (`aur`, `brew`, `debian`, `nix`, `rpm`) version-checked in preflight, `docs/packaging.md` with Repology tracking, and reproducible `.crate` + container CI smoke gate; 10/10 awaits >= 2 live downstream Repology packages | `📦 Reproducible Package & Container`, `🔍 Pre-flight Checks`, `🧪 Release` (`crate`) |
 | C6 | CI quality gates | 9 | Linux + macOS × stable + nightly matrix, MSRV `1.89.0` job, 92% tarpaulin floor, ClusterFuzzLite PR fuzzing + per-push seed replay, doctests, Criterion bench smoke, blocking `verify-corpus.sh`; `cargo-semver-checks` deferred until `0.1.0` | `🎯 CI Gate`, `Test library`, `Fuzz (ClusterFuzzLite)` |
 | C7 | Supply chain and security | 8 | Root `SECURITY.md`, blocking `cargo audit` and `cargo deny` (root + `fuzz/`), `dependency_check.py` ratchet, SHA-pinned actions, digest-pinned fuzz image, `KEYS.asc` + `docs/VERIFY.md`, REUSE 3.3 compliant, Scorecard 8.4 / 10 (14/18 checks 10/10; capped below 9.0 by single-maintainer `Code-Review` and `Contributors`) | `🔒 Security Audit`, `Audit dependencies`, `🔍 Pre-flight Checks`, `OpenSSF Scorecard`, `🔍 CodeQL` |
 | C8 | Community and governance | 9 | Root `AGENTS.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`, `SUPPORT.md`, `CITATION.cff`, `.editorconfig`, `.github/ISSUE_TEMPLATE/`, standard `pull_request_template.md`, `markdownlint-cli2` + `codespell` CI; no `.devcontainer/` (avoids unapproved base image) | `📝 Docs lint`, `🔍 Pre-flight Checks` |
@@ -260,9 +262,11 @@ domain rotation parity, safety, and complexity hygiene.
 
 ### C5. Packaging and distribution: the 10/10 bar
 
-1. If decision D1 selects Option B: `pkg/` generators (Homebrew, deb, rpm, Nix) and a digest-pinned container image build and install cleanly in CI, with `docs/packaging.md` and reproducible-build verification.
+1. `Dockerfile` builds a static `musl` binary on a digest-pinned `rust` builder and runs as `nonroot:nonroot` on digest-pinned `gcr.io/distroless/static-debian12:nonroot` in CI.
+2. `pkg/` descriptors (`aur`, `brew`, `debian`, `nix`, `rpm`) stay synchronized with `Cargo.toml` via `scripts/release_preflight.sh --versions`, and `docs/packaging.md` documents offline vendored builds and verification.
+3. `.github/workflows/ci.yml` proves byte-for-byte reproducible `cargo package` `.crate` archives across distinct build directories, and >= 2 downstream distributions track `wiserone` on Repology.
 
-**Gate:** `🧪 Release` and packaging CI smoke checks (pending D1).
+**Gate:** `📦 Reproducible Package & Container` and `🔍 Pre-flight Checks`.
 
 ### C6. CI quality gates: the 10/10 bar
 
@@ -301,6 +305,7 @@ domain rotation parity, safety, and complexity hygiene.
 
 | Date | Average | Change and reason |
 | --- | --- | --- |
+| 2026-12-07 | 9.0 | Lifted C5 from 6 to 9 on `feat/v0.0.25` (`WP-P1`) after maintainer approval of `D1` Option B (`Dockerfile`, `pkg/`, `docs/packaging.md`, reproducible `.crate` and container CI) |
 | 2026-12-07 | 8.7 | Initial scoring on `feat/v0.0.23` after landing M1 hygiene, ClusterFuzzLite, dependency baseline ratchet, `GNUmakefile`, REUSE 3.3, VHS demo, and root governance |
 
 ## 8. Ceilings code cannot lift
@@ -394,14 +399,40 @@ make verify
 - **Rollback:** `git revert` the documentation and governance commits on `feat/v0.0.23`.
 - **Effort:** M · **Depends on:** WP-G1 · **Owner:** Sebastien Rousseau
 
-### Milestone M2 (`0.0.24`): Runtime dependency shrinkage
+### Milestone M2 (`0.0.25`): Container and distribution packaging
+
+Lands digest-pinned static `musl` container packaging, distribution recipes
+under `pkg/`, `docs/packaging.md` with Repology tracking, and reproducible
+`.crate` + container CI verification following maintainer approval of
+decision `D1` Option B.
+
+#### WP-P1. Digest-pinned container image and `pkg/` packaging descriptors
+
+- **State:** DONE (implemented on `feat/v0.0.25`, 2026-12-07)
+- **Problem:** `audit_compliance.py` flagged `C5.L2` (`Dockerfile` + Repology tracking) and `C5.L3` (`pkg/` generators + reproducibility CI) on CLI repositories, holding `candidate_tier` at `L1` despite target tier `L2` (F12).
+- **Change:** Record maintainer-approved digest-pinned `rust` (`rust:1.100-slim-bookworm`) and `gcr.io/distroless/static-debian12` (`nonroot`) images in `docs/DEPENDENCIES.md` and `dependency-baseline.json`; add `Dockerfile`, `.dockerignore`, `pkg/` (`aur/PKGBUILD`, `brew/wiserone.rb`, `debian/control`, `debian/rules`, `nix/flake.nix`, `rpm/wiserone.spec`), and `docs/packaging.md`; check `pkg/` versions in `scripts/release_preflight.sh --versions`; verify reproducible `.crate` archives and container execution in `.github/workflows/ci.yml`.
+- **Files:** `Dockerfile`, `.dockerignore`, `pkg/**`, `docs/packaging.md`, `docs/DEPENDENCIES.md`, `dependency-baseline.json`, `REUSE.toml`, `scripts/release_preflight.sh`, `Makefile`, `.github/workflows/ci.yml`, `README.md`.
+- **Interface:** Container entry point `ENTRYPOINT ["/usr/local/bin/wiserone"]` running as `nonroot:nonroot` (`65532:65532`) in `/workspace`.
+
+```dockerfile
+ENTRYPOINT ["/usr/local/bin/wiserone"]
+```
+
+- **Test first:** `audit_compliance.py` reported `candidate_tier: L1` (`20/24`, `83%`) with `C5.L2: false` and `C5.L3: false` at `1515e48`.
+- **Done when:** Container image builds and runs `wiserone --version` and `wiserone daily quotes/quotes.json` in CI, `cargo package` SHA-256 digests match across two distinct checkout paths, `scripts/release_preflight.sh --versions` verifies `pkg/`, and `audit_compliance.py` passes `C5.L2` and `C5.L3` (`candidate_tier: L2`, `22/24`, `92%`).
+- **Gate:** `📦 Reproducible Package & Container` and `🔍 Pre-flight Checks` (required via `🎯 CI Gate`).
+- **Breaking:** none.
+- **Rollback:** `git revert` the packaging commit on `main` and run `python3 scripts/dependency_check.py --update` to ratchet `images` back from `3` to `1`.
+- **Effort:** M · **Depends on:** D1, WP-D1 · **Owner:** Sebastien Rousseau
+
+### Milestone M3 (`0.0.26`): Runtime dependency shrinkage
 
 Replaces single-purpose third-party runtime dependencies with small,
 tested, fuzzed in-house implementations (`AGENTS.md` section 11.4).
 
 #### WP-S1. Replace `csv` with an in-house RFC 4180 reader for the quote schema
 
-- **State:** NEXT (scheduled for `feat/v0.0.24` after `v0.0.23` ships)
+- **State:** NEXT (scheduled for `feat/v0.0.26` after `v0.0.25` ships)
 - **Problem:** `csv 1.3.0` (and transitive `csv-core`) is pulled at runtime solely to parse the six-column `quotes.csv` file in `src/quotes.rs:315-322` (F11).
 - **Change:** Implement a zero-`unsafe` RFC 4180 CSV reader in `src/quotes.rs` (handling quoted fields, doubled `""` escapes, embedded commas/newlines, optional `id`/`pillar` columns for legacy files, and typed `QuoteError::ParseError` diagnostics), extend `fuzz/fuzz_targets/parse_corpus.rs` to fuzz CSV bytes alongside JSON, remove `csv` from `[dependencies]`, and ratchet `dependency-baseline.json` downward.
 - **Files:** `Cargo.toml`, `Cargo.lock`, `src/quotes.rs`, `tests/test_corpus.rs`, `tests/test_coverage_gaps.rs`, `fuzz/fuzz_targets/parse_corpus.rs`, `docs/DEPENDENCIES.md`, `dependency-baseline.json`.
@@ -418,42 +449,17 @@ pub fn read_quotes_from_file(file_path: &str) -> Result<Quotes, QuoteError>
 - **Rollback:** `git revert` the `csv` replacement commit.
 - **Effort:** S · **Depends on:** WP-G1 · **Owner:** Sebastien Rousseau
 
-### Milestone M3 (`0.0.25`, conditional on D1): Container and distro packaging
-
-Adds container and package-manager distribution manifests only if the
-maintainer selects Option B on decision D1.
-
-#### WP-P1. Digest-pinned container image and `pkg/` packaging descriptors
-
-- **State:** OPEN (blocked on maintainer decision D1)
-- **Problem:** `audit_compliance.py` flags `C5.L2` (`Dockerfile` + Repology tracking) and `C5.L3` (`pkg/` generators + reproducibility CI) on CLI repositories, while `AGENTS.md` section 11 forbids adding container base images without explicit maintainer approval (F12).
-- **Change:** If D1 chooses Option B, record approved digest-pinned builder and distroless runtime images in `docs/DEPENDENCIES.md`, add `Dockerfile`, `pkg/` (Homebrew formula, deb, rpm), and `docs/packaging.md`, and verify reproducible archive builds in CI. If D1 chooses Option A, mark WP-P1 `DROPPED` with rationale.
-- **Files:** `Dockerfile`, `pkg/*`, `docs/packaging.md`, `docs/DEPENDENCIES.md`, `dependency-baseline.json`, `.github/workflows/ci.yml`.
-- **Interface:** Container entry point `ENTRYPOINT ["/usr/local/bin/wiserone"]` (if Option B is chosen).
-
-```dockerfile
-ENTRYPOINT ["/usr/local/bin/wiserone"]
-```
-
-- **Test first:** `audit_compliance.py` currently reports `C5.L2: false` and `C5.L3: false`.
-- **Done when:** Container image builds and runs `wiserone --version` in CI, `pkg/` descriptors install in container smoke checks, and `audit_compliance.py` passes `C5.L2` and `C5.L3` (or WP-P1 is marked `DROPPED` under D1 Option A).
-- **Gate:** `🎯 CI Gate`.
-- **Breaking:** none.
-- **Rollback:** `git revert` the packaging commit and ratchet `dependency-baseline.json` back down.
-- **Effort:** M · **Depends on:** D1, WP-D1 · **Owner:** Sebastien Rousseau
-
 ## 11. Release map
 
 | Release | Milestone | Work packages | Breaking | Categories lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| `0.0.24` | M1 | WP-H1, WP-G1, WP-D1 | No | C1, C2, C3, C4, C6, C7, C8, C9 | 2026-12-07 (`feat/v0.0.24`) |
-| `0.0.25` | M2 | WP-S1 | No | C7 (dependency baseline reduction) | Next maintenance iteration |
-| `0.0.26` | M3 | WP-P1 (if D1 Option B) | No | C5 | Conditional on decision D1 |
+| `0.0.24` | M1 | WP-H1, WP-G1, WP-D1 | No | C1, C2, C3, C4, C6, C7, C8, C9 | Shipped 2026-12-07 (`v0.0.24`) |
+| `0.0.25` | M2 | WP-P1 (`D1` Option B) | No | C5 (`L2` & `L3` packaging signals) | 2026-12-07 (`feat/v0.0.25`) |
+| `0.0.26` | M3 | WP-S1 | No | C7 (dependency baseline reduction) | Next maintenance iteration |
 
-**This week:** Push `feat/v0.0.23`, confirm all GitHub Actions checks
-(including `Fuzz (ClusterFuzzLite)`) pass on the release pull request, and
-hand over merge, Dependabot PR/issue closure, and signed `v0.0.23` tagging
-to the maintainer.
+**This week:** Push `feat/v0.0.25`, confirm all GitHub Actions checks
+(including `📦 Reproducible Package & Container` and `Fuzz (ClusterFuzzLite)`)
+pass on the pull request, merge into `main`, and cut signed tag `v0.0.25`.
 
 ## 12. Risks
 
@@ -497,4 +503,5 @@ The plan is complete when:
 
 | Plan version | Date | Change |
 | --- | --- | --- |
+| 2 | 2026-12-07 | Recorded `v0.0.24` publication, resolved decision `D1` Option B, and landed `WP-P1` (`Dockerfile`, `pkg/`, `docs/packaging.md`, reproducible `.crate` and container CI) on `feat/v0.0.25` |
 | 1 | 2026-12-07 | Initial implementation plan from the audit at `64af0f5` and M1 execution on `feat/v0.0.23` |

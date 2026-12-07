@@ -227,6 +227,7 @@ verify: fmt-check lint check test docs security complexity deps-check fuzz-repla
 	@python3 scripts/validate_readme.py
 	@python3 scripts/release_notes.py --check
 	@scripts/release_preflight.sh --msrv
+	@scripts/release_preflight.sh --versions
 	@shellcheck scripts/*.sh .clusterfuzzlite/build.sh
 	@codespell
 	@if command -v lychee >/dev/null 2>&1; then lychee --offline --no-progress --include-fragments './**/*.md' --exclude-path target --exclude-path cloudcdn; fi

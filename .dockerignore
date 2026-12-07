@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+.git
+.github
+cloudcdn
+coverage
+docs/*.html
+docs/logs
+docs/sitemap.xml
+fuzz/corpus
+fuzz/target
+target
