@@ -9,6 +9,23 @@ and this project adheres to the portfolio Semantic Versioning policy
 (`0.0.1` increments; see [`docs/POLICIES.md`](docs/POLICIES.md)). Per-release
 Highlights live in [`docs/releases/`](docs/releases/).
 
+## [0.0.25] - 2026-12-07
+
+### Added
+
+- Digest-pinned multi-stage static `musl` container build (`Dockerfile` and
+  `.dockerignore`) targeting `gcr.io/distroless/static-debian12:nonroot`,
+  approved under implementation-plan decision `D1` Option B and recorded in
+  `docs/DEPENDENCIES.md` and `dependency-baseline.json`.
+- Distribution packaging recipes under `pkg/` (`aur/PKGBUILD`,
+  `brew/wiserone.rb`, `debian/control`, `debian/rules`, `nix/flake.nix`, and
+  `rpm/wiserone.spec`) plus the distribution maintainer guide in
+  `docs/packaging.md` with Repology tracking.
+- Reproducible `.crate` source archive check and production distroless
+  container build/smoke-execution gate (`📦 Reproducible Package & Container`)
+  in `.github/workflows/ci.yml`, plus `pkg/` version synchronization checks
+  in `scripts/release_preflight.sh --versions` and `make verify`.
+
 ## [0.0.24] - 2026-12-07
 
 ### Fixed

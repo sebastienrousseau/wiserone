@@ -1,0 +1,15 @@
+Source: wiserone
+Section: utils
+Priority: optional
+Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), cargo, rustc (>= 1.89)
+Standards-Version: 4.6.2
+Homepage: https://wiserone.com
+
+Package: wiserone
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Daily quote CLI and pure-Rust HTML renderer matching wiserone.com
+ Wiserone loads the canonical quote pool mirrored from wiserone.com, selects
+ the daily quote by UTC proleptic Gregorian ordinal (or a random quote or the
+ full pool), and renders WCAG 2.2 AAA HTML pages and sitemap.xml.

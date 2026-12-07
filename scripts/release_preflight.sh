@@ -25,8 +25,9 @@
 #
 # Usage:
 #   scripts/release_preflight.sh <tag> [--expect <sha>] [--remote]
-#   scripts/release_preflight.sh --msrv [<rev>]   # only the MSRV check
-#   scripts/release_preflight.sh --open           # only the zero-open check
+#   scripts/release_preflight.sh --msrv [<rev>]       # only the MSRV check
+#   scripts/release_preflight.sh --versions [<rev>]   # only the version-sync check
+#   scripts/release_preflight.sh --open               # only the zero-open check
 set -euo pipefail
 shopt -s inherit_errexit
 
@@ -74,21 +75,43 @@ check_tag() {
   echo "$target"
 }
 
+read_tree_file() {
+  if [ "$1" = WORKTREE ]; then
+    cat "$ROOT/$2" 2>/dev/null
+  else
+    git -C "$ROOT" show "$1:$2" 2>/dev/null
+  fi
+}
+
+check_pkg_versions() {
+  local commit=$1 version=$2 aur rpm nix brew
+  aur=$(read_tree_file "$commit" pkg/aur/PKGBUILD | sed -n 's/^pkgver=//p' | head -1)
+  [ -z "$aur" ] || [ "$aur" = "$version" ] || fail "pkg/aur/PKGBUILD says $aur, not $version"
+  rpm=$(read_tree_file "$commit" pkg/rpm/wiserone.spec | awk '/^Version:/{print $2; exit}')
+  [ -z "$rpm" ] || [ "$rpm" = "$version" ] || fail "pkg/rpm/wiserone.spec says $rpm, not $version"
+  nix=$(read_tree_file "$commit" pkg/nix/flake.nix | sed -n 's/^[[:space:]]*version = "\(.*\)";/\1/p' | head -1)
+  [ -z "$nix" ] || [ "$nix" = "$version" ] || fail "pkg/nix/flake.nix says $nix, not $version"
+  brew=$(read_tree_file "$commit" pkg/brew/wiserone.rb | sed -n 's|.*/refs/tags/v\([0-9.]*\)\.tar\.gz".*|\1|p' | head -1)
+  [ -z "$brew" ] || [ "$brew" = "$version" ] || fail "pkg/brew/wiserone.rb says $brew, not $version"
+}
+
 check_versions() {
-  local commit=$1 version=$2 manifest lock
-  manifest=$(git -C "$ROOT" show "$commit:Cargo.toml" | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
+  local commit=$1 version=${2:-} manifest lock
+  manifest=$(read_tree_file "$commit" Cargo.toml | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
+  [ -n "$version" ] || version=$manifest
   [ "$manifest" = "$version" ] || fail "Cargo.toml at $commit says $manifest, not $version"
-  lock=$(git -C "$ROOT" show "$commit:Cargo.lock" \
+  lock=$(read_tree_file "$commit" Cargo.lock \
     | awk -v n="$PROJECT" '$0=="name = \"" n "\""{getline; gsub(/version = |"/,""); print; exit}')
   [ "$lock" = "$version" ] || fail "Cargo.lock root package at $commit says $lock, not $version"
   local stale
-  stale=$(git -C "$ROOT" show "$commit:README.md" \
+  stale=$(read_tree_file "$commit" README.md \
     | grep -oE "$PROJECT = \"[0-9]+\.[0-9]+\.[0-9]+\"" | grep -v "\"$version\"" || true)
   [ -z "$stale" ] || fail "README at $commit has a stale install snippet: $stale"
   local cff
-  cff=$(git -C "$ROOT" show "$commit:CITATION.cff" 2>/dev/null | sed -n 's/^version: //p')
+  cff=$(read_tree_file "$commit" CITATION.cff | sed -n 's/^version: //p')
   [ -z "$cff" ] || [ "$cff" = "$version" ] || fail "CITATION.cff at $commit says $cff, not $version"
-  ok "Cargo.toml, Cargo.lock, README and CITATION.cff carry $version"
+  check_pkg_versions "$commit" "$version"
+  ok "Cargo.toml, Cargo.lock, README, CITATION.cff and pkg/ carry $version"
 }
 
 # Every statement of the MSRV at <commit> must name the floor in
@@ -177,6 +200,14 @@ main() {
   local tag=${1:-} expect="" mode=local
   if [ "$tag" = --msrv ]; then
     check_msrv "$(git -C "$ROOT" rev-parse "${2:-HEAD}^{commit}")"
+    return
+  fi
+  if [ "$tag" = --versions ]; then
+    if [ -n "${2:-}" ]; then
+      check_versions "$(git -C "$ROOT" rev-parse "$2^{commit}")"
+    else
+      check_versions WORKTREE
+    fi
     return
   fi
   if [ "$tag" = --open ]; then

@@ -30,7 +30,7 @@
 
 **Getting started**
 
-- [Install](#install): crates.io, pre-built binaries, `make install`
+- [Install](#install): crates.io, pre-built binaries, container image, distribution packages, `make install`
 - [Requirements](#requirements): toolchain floor, platforms
 - [Quick Start](#quick-start): today's quote as a page in one command
 
@@ -64,7 +64,7 @@
 
 ```toml
 [dependencies]
-wiserone = "0.0.24"
+wiserone = "0.0.25"
 ```
 
 ### As a command-line tool
@@ -81,7 +81,7 @@ completions for bash, zsh, fish, PowerShell, and elvish. Each asset carries
 a signed SLSA build-provenance attestation (see [`docs/VERIFY.md`](docs/VERIFY.md)):
 
 ```bash
-gh attestation verify wiserone-v0.0.24-x86_64-unknown-linux-gnu.tar.gz -R sebastienrousseau/wiserone
+gh attestation verify wiserone-v0.0.25-x86_64-unknown-linux-gnu.tar.gz -R sebastienrousseau/wiserone
 ```
 
 From source, using the `GNUmakefile` Unix contract (`PREFIX` defaults to
@@ -90,6 +90,22 @@ From source, using the `GNUmakefile` Unix contract (`PREFIX` defaults to
 ```bash
 make install                  # installs binary, manpages, and completions
 ```
+
+### Container and distribution packages
+
+Build and run the digest-pinned static `musl` distroless container image
+([`Dockerfile`](Dockerfile), running as unprivileged `nonroot:nonroot`):
+
+```bash
+docker build -t wiserone .
+docker run --rm -v "$PWD/out:/workspace/docs" wiserone daily quotes/quotes.json
+```
+
+Distribution recipes for Arch Linux (`pkg/aur/`), Debian (`pkg/debian/`),
+Fedora/RPM (`pkg/rpm/`), Homebrew (`pkg/brew/`), and Nix (`pkg/nix/`) ship
+under [`pkg/`](pkg/), with offline vendored build instructions and
+[Repology](https://repology.org/project/wiserone/versions) tracking in
+[`docs/packaging.md`](docs/packaging.md).
 
 ---
 
@@ -397,6 +413,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 | [`docs/MIGRATION.md`](docs/MIGRATION.md) | Migrating to the pool schema and across `0.0.x` releases |
 | [`docs/ASSURANCE.md`](docs/ASSURANCE.md) | Security requirements, threat model, and CWE countermeasures |
 | [`docs/VERIFY.md`](docs/VERIFY.md) | Verifying signed tags (`KEYS.asc`), checksums, SBOMs, and SLSA attestations |
+| [`docs/packaging.md`](docs/packaging.md) | Distribution maintainer guide, offline vendored builds, `pkg/` recipes, and container build |
 | [`docs/TESTING.md`](docs/TESTING.md) | Suite layout, coverage floor, and macro/subprocess measurement traps |
 | [`docs/IMPLEMENTATION-PLAN.md`](docs/IMPLEMENTATION-PLAN.md) | Repository compliance scorecard, findings, and milestone work packages |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribution rules, DCO sign-off, testing policy, and code review |
