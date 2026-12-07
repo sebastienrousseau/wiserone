@@ -45,10 +45,10 @@ Rules baked into this shape:
 | --- | --- |
 | Status | Accepted |
 | As of | 2026-12-07 |
-| Baseline | `sebastienrousseau/wiserone` at `64af0f5`, post-release `v0.0.22` (branch `feat/v0.0.23`) |
+| Baseline | `sebastienrousseau/wiserone` at `00a9384` (tag `v0.0.23`), branch `feat/v0.0.24` |
 | Scope | `wiserone` CLI and Rust library repository (`sebastienrousseau/wiserone`) |
 | Owner | Sebastien Rousseau |
-| Next review | At the `0.0.24` release or 2027-01-06, whichever comes first |
+| Next review | At the `0.0.25` release or 2027-01-06, whichever comes first |
 | Plan version | 1 (history in section 15) |
 | View | [`docs/IMPLEMENTATION-PLAN.md`](IMPLEMENTATION-PLAN.md) |
 
@@ -56,24 +56,22 @@ Rules baked into this shape:
 
 ### Status on 2026-12-07
 
-Branch `feat/v0.0.23` clears both `serde_json` RustSec advisories
-(`RUSTSEC-2026-0649`, `RUSTSEC-2026-0650`), folds open Dependabot pull
-requests `#205` (`dtt 0.0.15`), `#206` (`oxml 0.0.20`), and `#207`
-(`vrd 0.0.15`) plus nightly update issue `#199`, removes the unused
-`mockall` dev-dependency and unconfigured `codecov-action` step, and
-aligns the repository with the portfolio L2 standard, ClusterFuzzLite PR
-fuzzing, dependency baseline ratcheting, REUSE 3.3 compliance, and
-canonical templates. Once `feat/v0.0.23` merges and `v0.0.23` is tagged
-and published, `0.0.24` (M2) evaluates replacing `csv` with an in-house
+Branch `feat/v0.0.24` fixes the `i686-pc-windows-gnu` and
+`x86_64-pc-windows-gnu` cross-link failure (`cannot find -lsynchronization`
+in `cross 0.2.5`'s 2022 MinGW container) that halted `v0.0.23` (`00a9384`)
+before publication, and ships the full M1 standards, security (`serde_json
+>= 1.0.157`), ClusterFuzzLite, dependency ratchet, `GNUmakefile`, and REUSE
+3.3 package as `0.0.24`. Once `feat/v0.0.24` merges and `v0.0.24` is tagged
+and published, `0.0.25` (M2) evaluates replacing `csv` with an in-house
 RFC 4180 reader for the fixed six-column quote schema.
 
 | Measure | Value | How it was measured |
 | --- | --- | --- |
-| Latest published release | `v0.0.22` (`0.0.23` prepared on `feat/v0.0.23`) | `gh release list --limit 1` and `crates.io/api/v1/crates/wiserone` (`max_version: 0.0.22`) on 2026-12-07 (VERIFIED) |
+| Latest published release | `v0.0.22` (`v0.0.23` halted before publish; `0.0.24` prepared on `feat/v0.0.24`) | `gh release list --limit 1` and `crates.io/api/v1/crates/wiserone` (`max_version: 0.0.22`) on 2026-12-07 (VERIFIED) |
 | Category average | 8.7 / 10 (9 categories scored; C5 packaging scored 6/10 without `pkg/` distro generators) | Section 7, scored on 2026-12-07 |
 | OpenSSF Scorecard | 8.4 / 10 (14 of 18 checks at 10/10) | `curl -sS https://api.securityscorecards.dev/projects/github.com/sebastienrousseau/wiserone` (`date: 2026-12-07T02:35:52Z`, VERIFIED) |
 | Open Dependabot / code / secret alerts | 0 / 0 / 0 | `gh api repos/sebastienrousseau/wiserone/{dependabot,code-scanning,secret-scanning}/alerts?state=open --jq length` on 2026-12-07 (VERIFIED) |
-| Open issues / PRs | 1 rolling issue (`#199`) and 3 Dependabot PRs (`#205`-`#207`), all superseded on `feat/v0.0.23` | `gh issue list --state open`, `gh pr list --state open` on 2026-12-07 (VERIFIED) |
+| Open issues / PRs | 0 open issues, 0 open Dependabot PRs (`#199` and `#205`-`#207` closed via `#208`) | `gh issue list --state open`, `gh pr list --state open` on 2026-12-07 (VERIFIED) |
 | Native vulnerability audit | 0 vulnerabilities, 0 warnings (`serde_json >= 1.0.157` in root and `fuzz/`) | `cargo audit --no-fetch --deny warnings` on `Cargo.lock` and `fuzz/Cargo.lock` on 2026-12-07 (VERIFIED) |
 | Test suite | 146 passed (141 unit/integration + 5 doctests), 0 failed; 92% line-coverage floor | `cargo test --locked --workspace --all-features` on 2026-12-07 (VERIFIED) |
 | Complexity backlog | 0 offenders across 259 measured functions | `python3 scripts/complexity_check.py` on 2026-12-07 (VERIFIED) |
@@ -83,15 +81,15 @@ RFC 4180 reader for the fixed six-column quote schema.
 
 | Milestone or work item | State | Evidence | What is left |
 | --- | --- | --- | --- |
-| M1 / WP-H1 Clear `serde_json` advisories, fold `#205`-`#207` and `#199`, drop unused `mockall`, forbid `unsafe_code` | DONE | Commits `f7f2d8b`, `2affb87`, and `f2ffd75` on `feat/v0.0.23` | Close `#205`-`#207` and `#199` when `feat/v0.0.23` merges |
-| M1 / WP-G1 `.compliance.yml`, ClusterFuzzLite, stable seed replay, dependency baseline ratchet, blocking `test.yml` | DONE | Commit `39913d7` on `feat/v0.0.23` | Verify `Fuzz (ClusterFuzzLite)` run on the GitHub PR |
-| M1 / WP-D1 Root governance (`AGENTS.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`), `GNUmakefile`, `KEYS.asc`, `CHANGELOG.md`, `REUSE.toml`, VHS `.github/demo.gif`, canonical `README.md`, and plan | DONE | Commit `d3b1580` and current `feat/v0.0.23` head | Merge `feat/v0.0.23` and cut signed tag `v0.0.23` |
-| M2 / WP-S1 Replace `csv` crate with an in-house RFC 4180 6-column reader | NEXT | Scheduled for `0.0.24`; `docs/DEPENDENCIES.md` shrink candidate | Write differential corpus tests against `quotes/quotes.csv`, implement reader, ratchet `dependency-baseline.json` |
+| M1 / WP-H1 Clear `serde_json` advisories, fold `#205`-`#207` and `#199`, drop unused `mockall`, forbid `unsafe_code` | DONE | Merged in PR `#208` (`00a9384`); `#205`-`#207` and `#199` closed | Nothing |
+| M1 / WP-G1 `.compliance.yml`, ClusterFuzzLite, stable seed replay, dependency baseline ratchet, blocking `test.yml`, and Windows GNU host MinGW-w64 release link fix | DONE | Merged in PR `#208` (`00a9384`) + `release.yml` fix on `feat/v0.0.24` | Verify `release.yml` `workflow_dispatch` dry-run across all 20 targets |
+| M1 / WP-D1 Root governance (`AGENTS.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`), `GNUmakefile`, `KEYS.asc`, `CHANGELOG.md`, `REUSE.toml`, VHS `.github/demo.gif`, canonical `README.md`, and plan | DONE | Merged in PR `#208` (`00a9384`) + `0.0.24` notes on `feat/v0.0.24` | Merge `feat/v0.0.24` and cut signed tag `v0.0.24` |
+| M2 / WP-S1 Replace `csv` crate with an in-house RFC 4180 6-column reader | NEXT | Scheduled for `0.0.25`; `docs/DEPENDENCIES.md` shrink candidate | Write differential corpus tests against `quotes/quotes.csv`, implement reader, ratchet `dependency-baseline.json` |
 | M3 / WP-P1 Add `pkg/` packaging descriptors and container recipe (`C5`) | OPEN | `audit_compliance.py` `C5.L2` / `C5.L3` gap (VERIFIED) | Requires maintainer decision D1 on container base image approval (`AGENTS.md` section 11) |
 
-**Next:** Complete `make verify` on `feat/v0.0.23`, push the branch and
-open the single release PR targeting `main`, then hand over merge,
-Dependabot/issue closure, and signed `v0.0.23` tagging to the owner.
+**Next:** Verify all 20 targets via `release.yml` `workflow_dispatch`
+dry-run on `feat/v0.0.24`, merge the `feat/v0.0.24` PR, and push signed
+tag `v0.0.24`.
 
 ### Earlier status
 
@@ -208,6 +206,7 @@ site generator.
 | F10 | MEDIUM | C1 | `README.md` lacked the VHS terminal demo (`.github/demo.gif` and `.github/demo.tape`, `AGENTS.md` section 7.1.1), `docs/COMPARISON.md`, `docs/MIGRATION.md`, and `docs/IMPLEMENTATION-PLAN.md`, and `.github/CI-POLICY.md` falsely claimed a `100%` coverage floor instead of `92%` | `README.md`, `scripts/validate_readme.py`, and `.github/CI-POLICY.md:31-33` at `64af0f5`, 2026-12-07 | READ | WP-D1 |
 | F11 | LOW | C7 | `csv 1.3.0` (`csv-core` + `serde` CSV layer) is retained solely to parse the fixed six-column `quotes/quotes.csv` mirror | `src/quotes.rs:315-322` and `docs/DEPENDENCIES.md`, 2026-12-07 | READ | WP-S1 |
 | F12 | LOW | C5 | Repository ships no `Dockerfile` or `pkg/` distro packaging generators (`C5.L2` / `C5.L3`), pending maintainer decision D1 on whether a maintenance-mode single-site tool should carry container/distro descriptors | `audit_compliance.py` (`missing: C5.L2`), 2026-12-07 | VERIFIED | WP-P1 |
+| F13 | HIGH | C4 | `.github/workflows/release.yml` built `i686-pc-windows-gnu` and `x86_64-pc-windows-gnu` inside `cross 0.2.5`'s 2022 MinGW container, which lacks `libsynchronization.a` (`cannot find -lsynchronization` after `windows-link 0.101.0`), halting `v0.0.23` run `47860082464` before publication | `gh run view 47860082464 --log-failed`, 2026-12-07 | VERIFIED | WP-G1 |
 
 ## 7. Scorecard and the 10/10 bar
 
@@ -446,9 +445,9 @@ ENTRYPOINT ["/usr/local/bin/wiserone"]
 
 | Release | Milestone | Work packages | Breaking | Categories lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| `0.0.23` | M1 | WP-H1, WP-G1, WP-D1 | No | C1, C2, C3, C4, C6, C7, C8, C9 | 2026-12 (ready on `feat/v0.0.23`) |
-| `0.0.24` | M2 | WP-S1 | No | C7 (dependency baseline reduction) | Next maintenance iteration |
-| `0.0.25` | M3 | WP-P1 (if D1 Option B) | No | C5 | Conditional on decision D1 |
+| `0.0.24` | M1 | WP-H1, WP-G1, WP-D1 | No | C1, C2, C3, C4, C6, C7, C8, C9 | 2026-12-07 (`feat/v0.0.24`) |
+| `0.0.25` | M2 | WP-S1 | No | C7 (dependency baseline reduction) | Next maintenance iteration |
+| `0.0.26` | M3 | WP-P1 (if D1 Option B) | No | C5 | Conditional on decision D1 |
 
 **This week:** Push `feat/v0.0.23`, confirm all GitHub Actions checks
 (including `Fuzz (ClusterFuzzLite)`) pass on the release pull request, and

@@ -9,7 +9,28 @@ and this project adheres to the portfolio Semantic Versioning policy
 (`0.0.1` increments; see [`docs/POLICIES.md`](docs/POLICIES.md)). Per-release
 Highlights live in [`docs/releases/`](docs/releases/).
 
-## [0.0.23] - Unreleased
+## [0.0.24] - 2026-12-07
+
+### Fixed
+
+- Built `i686-pc-windows-gnu` and `x86_64-pc-windows-gnu` in
+  `.github/workflows/release.yml` with Ubuntu 24.04's host
+  `gcc-mingw-w64-*-posix` toolchain instead of `cross 0.2.5`'s 2022
+  container (which lacked `libsynchronization.a`, blocking `v0.0.23`
+  publication).
+
+### Notes
+
+- Ships every addition, security constraint, dependency reduction, and
+  governance update listed under `0.0.23` below.
+
+## [0.0.23] - 2026-12-07
+
+### Notes
+
+- Tag `v0.0.23` (`00a9384`) built 18 of 20 targets in `release.yml` and
+  halted before publishing because `cross 0.2.5`'s MinGW container lacked
+  `libsynchronization.a`; superseded by `0.0.24`.
 
 ### Added
 
