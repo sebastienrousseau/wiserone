@@ -59,11 +59,12 @@ Rules baked into this shape:
 Branch `feat/v0.0.24` fixes the `i686-pc-windows-gnu` and
 `x86_64-pc-windows-gnu` cross-link failure (`cannot find -lsynchronization`
 in `cross 0.2.5`'s 2022 MinGW container) that halted `v0.0.23` (`00a9384`)
-before publication, and ships the full M1 standards, security (`serde_json
->= 1.0.157`), ClusterFuzzLite, dependency ratchet, `GNUmakefile`, and REUSE
-3.3 package as `0.0.24`. Once `feat/v0.0.24` merges and `v0.0.24` is tagged
-and published, `0.0.25` (M2) evaluates replacing `csv` with an in-house
-RFC 4180 reader for the fixed six-column quote schema.
+before publication, and ships the full M1 standards, security
+(`serde_json >= 1.0.157`), ClusterFuzzLite, dependency ratchet,
+`GNUmakefile`, and REUSE 3.3 package as `0.0.24`. Once `feat/v0.0.24`
+merges and `v0.0.24` is tagged and published, `0.0.25` (M2) evaluates
+replacing `csv` with an in-house RFC 4180 reader for the fixed six-column
+quote schema.
 
 | Measure | Value | How it was measured |
 | --- | --- | --- |
