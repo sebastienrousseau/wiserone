@@ -34,4 +34,4 @@ SHA-256 of the artifacts produced by `cargo build --release --locked` on this br
 <sha256>  target/release/wiserone
 ```
 
-**Full Changelog**: https://github.com/sebastienrousseau/wiserone/compare/<base>...<head>
+**Full Changelog**: <https://github.com/sebastienrousseau/wiserone/compare/main...HEAD>
