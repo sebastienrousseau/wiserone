@@ -1188,9 +1188,9 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vrd"
-version = "0.0.12"
+version = "0.0.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "228b3cfa821c7f3c94e805215b8d6e4a20574f72b059e5f900e22aef6305de85"
+checksum = "3f116edbb3aa2f888715ed5e00cbbb6c8ba3dffbc6dfa90cf7039e3cf10035eb"
 dependencies = [
  "libm",
  "rand",
