@@ -61,28 +61,31 @@ jobs:
       - name: 🔍 Run Clippy lints
         run: |
           echo "::group::Running Clippy analysis"
-          cargo clippy --workspace --all-targets --all-features --no-deps -- -D warnings
+          cargo clippy --locked --workspace --all-targets --all-features --no-deps -- -D warnings
           echo "::endgroup::"
           echo "✅ No linting issues found"
 
       # Every docs/releases file must stay in the release-page format, and
-      # the release scripts must stay shellcheck-clean, so a broken release
-      # tool is caught on the PR rather than when a tag is pushed.
-      - name: 📝 Check release notes and scripts
+      # the shell scripts must stay shellcheck-clean, so a broken release
+      # or fuzz helper is caught on the PR rather than when a tag is pushed.
+      - name: 📝 Check release notes, MSRV statements, and scripts
         run: |
           python3 scripts/release_notes.py --check
-          shellcheck scripts/release_*.sh scripts/corpus_sync_pr.sh
+          scripts/release_preflight.sh --msrv
+          shellcheck scripts/*.sh .clusterfuzzlite/build.sh
 
-      # AGENTS.md §7.3: README headings in the template's order, no
-      # unresolved {{TOKENS}}.
-      - name: 📖 Check README against the template
-        run: python3 scripts/validate_readme.py
+      # AGENTS.md §7.3 & §11: README template compliance and dependency
+      # baseline ratchet.
+      - name: 📖 Check README template and dependency baseline
+        run: |
+          python3 scripts/validate_readme.py
+          python3 scripts/dependency_check.py
 
       # Type checking in strict mode
       - name: 🔧 Type checking
         run: |
           echo "::group::Type checking with strict mode"
-          cargo check --workspace --all-targets --all-features
+          cargo check --locked --workspace --all-targets --all-features
           echo "::endgroup::"
           echo "✅ Type checking passed"
 
@@ -200,7 +203,7 @@ jobs:
         if: matrix.toolchain == 'stable' && matrix.os == 'ubuntu-latest'
         run: |
           echo "::group::Running tests with coverage analysis"
-          cargo tarpaulin --workspace --all-features --follow-exec --exclude-files '*macros.rs' --out Xml --output-dir coverage/ --fail-under 92 --verbose --timeout 300
+          cargo tarpaulin --locked --workspace --all-features --follow-exec --exclude-files '*macros.rs' --out Xml --output-dir coverage/ --fail-under 92 --verbose --timeout 300
           echo "::endgroup::"
           echo "✅ Tests passed the coverage floor"
 
@@ -209,30 +212,24 @@ jobs:
         if: matrix.toolchain != 'stable' || matrix.os != 'ubuntu-latest'
         run: |
           echo "::group::Running test suite"
-          cargo test --workspace --all-features --verbose
+          cargo test --locked --workspace --all-features --verbose
           echo "::endgroup::"
           echo "✅ All tests passed"
 
-      # Reporting, not a gate. Coverage is already enforced above by
-      # tarpaulin's --fail-under, which needs no third-party service.
-      #
-      # fail_ci_if_error is false because this repository has no
-      # CODECOV_TOKEN secret, and Codecov rejects tokenless uploads:
-      #
-      #   ['info'] -> No token specified or token is empty
-      #   ['error'] There was an error running the uploader
-      #
-      # With it true, an unavailable upload service failed the build
-      # while every test passed and the coverage floor was met. Add a
-      # CODECOV_TOKEN secret (metadata-gen passes one) to restore
-      # uploads, and flip this back if the report should be blocking.
-      - name: Upload coverage to Codecov
+      # REPO-STANDARD.md §3: prove `make DESTDIR=/tmp/stage install` stages
+      # a working FHS binary, manpages, and shell completions tree.
+      - name: 📦 Smoke-test Unix install contract
         if: matrix.toolchain == 'stable' && matrix.os == 'ubuntu-latest'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        with:
-          files: coverage/cobertura.xml
-          token: ${{ secrets.CODECOV_TOKEN }}
-          fail_ci_if_error: false
+        run: |
+          rm -rf /tmp/wiserone-stage
+          make DESTDIR=/tmp/wiserone-stage install
+          /tmp/wiserone-stage/usr/local/bin/wiserone --version
+          test -f /tmp/wiserone-stage/usr/local/share/man/man1/wiserone.1
+          test -f /tmp/wiserone-stage/usr/local/share/bash-completion/completions/wiserone
+          test -f /tmp/wiserone-stage/usr/local/share/zsh/site-functions/_wiserone
+          test -f /tmp/wiserone-stage/usr/local/share/fish/vendor_completions.d/wiserone.fish
+          make DESTDIR=/tmp/wiserone-stage uninstall
+          test ! -e /tmp/wiserone-stage/usr/local/bin/wiserone
 
   # Security scanning pipeline (NO BYPASSING with || true)
   security:
@@ -273,7 +270,7 @@ jobs:
       - name: 🏛️ License and compliance check
         run: |
           echo "::group::Checking license compliance"
-          cargo deny check
+          cargo deny --locked check
           echo "::endgroup::"
           echo "::group::Checking the fuzz crate"
           scripts/check_fuzz_deny.sh
@@ -305,7 +302,7 @@ jobs:
       - name: 📖 Generate documentation
         run: |
           echo "::group::Generating documentation"
-          RUSTDOCFLAGS="-Dwarnings" cargo doc --workspace --all-features --no-deps --document-private-items
+          RUSTDOCFLAGS="-Dwarnings" cargo doc --locked --workspace --all-features --no-deps --document-private-items
           echo "::endgroup::"
           echo "✅ Documentation generated successfully"
 
@@ -321,7 +318,7 @@ jobs:
       - name: 🧪 Test documentation examples
         run: |
           echo "::group::Testing doc examples"
-          cargo test --doc --workspace --all-features
+          cargo test --locked --doc --workspace --all-features
           echo "::endgroup::"
           echo "✅ Documentation examples pass"
 
@@ -349,7 +346,7 @@ jobs:
       - name: 🚀 Run benchmarks
         run: |
           echo "::group::Running performance benchmarks"
-          cargo bench --workspace --all-features
+          cargo bench --locked --workspace --all-features
           echo "::endgroup::"
           echo "✅ Benchmarks completed"
 
@@ -401,6 +398,9 @@ jobs:
 
       - name: Install cargo-fuzz
         run: cargo install cargo-fuzz --locked
+
+      - name: Replay committed seeds on stable toolchain
+        run: scripts/fuzz_replay.sh
 
       - name: Replay the corpus, then explore
         working-directory: fuzz
