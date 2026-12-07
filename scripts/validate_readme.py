@@ -3,13 +3,12 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 """Validate README.md against the workspace README standard.
 
-AGENTS.md section 7.3 requires CI to reject a primary README whose required
-headings are missing or out of order, or that still carries unresolved
-template tokens. That rule had no enforcement path, so a README could drift
-from /Users/seb/Code/README-TEMPLATE.md and nothing would fail.
+AGENTS.md sections 7.1.1 and 7.3 require CI to reject a primary README whose
+required headings are missing or out of order, that lacks the visual demo
+(.github/demo.gif), or that still carries unresolved template tokens.
 
 The heading list and structural signals below mirror the workspace audit
-tool (Private/Other/code-portfolio-compliance/tools/audit_compliance.py), so
+tool (Public/Python/code-portfolio-compliance/tools/audit_compliance.py), so
 this gate and the portfolio audit cannot disagree about what conforms.
 
 Exit status: 0 conforming, 1 otherwise. Usage: validate_readme.py [PATH]
@@ -21,8 +20,6 @@ import re
 import sys
 from pathlib import Path
 
-# Exact set and order of level-2 headings. "{project}" is substituted with the
-# centred <h1>, so the ecosystem and limitations headings name the project.
 REQUIRED_HEADINGS = [
     "Contents",
     "Install",
@@ -43,7 +40,6 @@ REQUIRED_HEADINGS = [
     "License",
 ]
 
-# Structural markers the audit tool also requires verbatim.
 # REUSE-IgnoreStart
 # The first marker is a literal to search for, not a licence declaration for
 # this file; without these markers `reuse lint` parses it as one and reports
@@ -53,8 +49,17 @@ REQUIRED_STRUCTURE = [
     '<p align="center">',
     '<h1 align="center">',
     "ossf-scorecard",
+    ".github/demo.gif",
 ]
 # REUSE-IgnoreEnd
+
+UNRESOLVED_TOKEN = re.compile(r"\{\{\s*[A-Z][A-Z0-9_]*\s*\}\}")
+FENCED_CODE = re.compile(r"(?ms)^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$")
+INLINE_CODE = re.compile(r"`[^`\n]*`")
+
+
+def strip_code(text: str) -> str:
+    return INLINE_CODE.sub("", FENCED_CODE.sub("", text))
 
 
 def validate(path: Path) -> list[str]:
@@ -63,8 +68,8 @@ def validate(path: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     issues: list[str] = []
 
-    if "{{" in text or "}}" in text:
-        issues.append("unresolved template variables ('{{' or '}}') remain")
+    if UNRESOLVED_TOKEN.search(strip_code(text)):
+        issues.append("unresolved template variables ('{{UPPER_SNAKE_CASE}}') remain")
 
     for marker in REQUIRED_STRUCTURE:
         if marker not in text:
@@ -72,7 +77,6 @@ def validate(path: Path) -> list[str]:
 
     match = re.search(r'<h1 align="center">([^<]+)</h1>', text)
     if not match:
-        # Without the project name the heading list cannot be resolved.
         issues.append('missing centred project heading: <h1 align="center">')
         return issues
 

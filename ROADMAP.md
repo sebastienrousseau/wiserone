@@ -8,6 +8,9 @@ is no plan to grow it into a general tool, and no commercial plan. The
 aim is to keep it correct, secure and current with as little human time
 as possible.
 
+The authoritative compliance scorecard, findings, and milestone work
+packages live in [`docs/IMPLEMENTATION-PLAN.md`](docs/IMPLEMENTATION-PLAN.md).
+
 ## Automated upkeep
 
 - **Dependencies:** Dependabot opens updates; patch and minor updates

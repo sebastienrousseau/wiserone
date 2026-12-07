@@ -60,6 +60,7 @@ coverage: ## Run tests with coverage (92% floor, as CI and docs/POLICIES.md)
 
 # Security scanning
 CARGO_AUDIT_FLAGS ?=
+CARGO_DENY_FLAGS ?=
 CARGO_DENY_TARGETS ?=
 
 security: ## Run security audits (NO || true allowed)
@@ -69,9 +70,9 @@ security: ## Run security audits (NO || true allowed)
 	@echo "  🔍 Fuzz lockfile vulnerability scan..."
 	@cargo audit $(CARGO_AUDIT_FLAGS) -f fuzz/Cargo.lock
 	@echo "  🏛️ License compliance..."
-	@cargo deny --locked check $(CARGO_DENY_TARGETS)
+	@cargo deny $(CARGO_DENY_FLAGS) --locked check $(CARGO_DENY_TARGETS)
 	@echo "  🧪 Fuzz crate license compliance..."
-	@if [ -z "$(CARGO_DENY_TARGETS)" ]; then scripts/check_fuzz_deny.sh; else (cd fuzz && cargo deny --locked check $(CARGO_DENY_TARGETS)); fi
+	@CARGO_DENY_FLAGS="$(CARGO_DENY_FLAGS)" CARGO_DENY_TARGETS="$(CARGO_DENY_TARGETS)" scripts/check_fuzz_deny.sh
 	@echo "✅ Security audits passed"
 
 # Documentation

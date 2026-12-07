@@ -1,150 +1,98 @@
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+
 # Contributing to `wiserone`
 
-Welcome! We're thrilled that you're interested in contributing to the
-`wiserone` library. Whether you're looking to evangelize, submit feedback,
-or contribute code, we appreciate your involvement in making `wiserone` a
-better tool for everyone. Here's how you can get started.
+Thank you for your interest in contributing to `wiserone`. Every
+contribution, whether a bug report, documentation improvement, or code
+change, is held to the same engineering and security standards. Read
+[`AGENTS.md`](AGENTS.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+before opening an issue or pull request.
 
-## Evangelize
+## Reporting Bugs and Security Issues
 
-One of the simplest ways to help us out is by spreading the word about
-wiserone. We believe that a bigger, more involved community makes for a
-better framework, and that better frameworks make the world a better
-place. If you know people who might benefit from using wiserone, please
-let them know!
+- **Security vulnerabilities:** report privately according to
+  [`SECURITY.md`](SECURITY.md). Never open a public issue or pull request
+  for a vulnerability.
+- **Reproducible bugs:** open an issue using the
+  [Bug report template](https://github.com/sebastienrousseau/wiserone/issues/new/choose)
+  with the `wiserone` version, `rustc --version`, your OS, and a minimal
+  command or Rust snippet that reproduces the problem.
 
-## How to Contribute
+## Pull Request Workflow
 
-If you're interested in making a more direct contribution, there are
-several ways you can help us improve wiserone. Here are some guidelines
-for submitting feedback, bug reports, and code contributions.
+1. Fork and clone the repository:
+   `git clone https://github.com/sebastienrousseau/wiserone`
+2. Work on a focused branch (`feat/v<next>` for maintainer release
+   iterations), keeping commits atomic (one logical change per commit).
+3. Run `make verify` locally and ensure every check exits 0.
+4. Open a pull request following
+   [`.github/pull_request_template.md`](.github/pull_request_template.md).
 
-### Feedback
+## Requirements for Contributions
 
-Your feedback is incredibly valuable to us, and we're always looking for
-ways to make wiserone better. If you have ideas, suggestions, or questions
-about wiserone, we'd love to hear them. Here's how you can provide
-feedback:
+Every pull request must pass the CI Gate before it can merge. Full local
+reproduction commands are in [`DEVELOPMENT.md`](DEVELOPMENT.md):
 
-- [Open a new issue][2] to submit feedback.
-- Use a descriptive title that clearly summarizes your feedback.
-- Provide a detailed description of the issue or suggestion.
-- Be patient while we review and respond to your feedback.
-
-### Bug Reports
-
-If you encounter a bug while using wiserone, please let us know so we can
-fix it. Here's how you can submit a bug report:
-
-- [Open a new issue][2] to report the bug.
-- Use a descriptive title that clearly summarizes the bug.
-- Provide a detailed description of the issue, including steps to
-  reproduce it.
-- Be patient while we review and respond to your bug report.
-
-### Code Contributions
-
-If you're interested in contributing code to wiserone, we're excited to
-have your help! Here's what you need to know:
-
-#### Feature Requests
-
-If you have an idea for a new feature or improvement, we'd love to hear
-it. Here's how you can contribute code for a new feature to wiserone:
-
-- Fork the repo.
-- Clone the wiserone[1] repo by running:
-  `git clone https://github.com/sebastienrousseau/wiserone`
-- Edit files in the `src/` folder. The `src/` folder contains the source
-  code for wiserone.
-- Submit a pull request, and we'll review and merge your changes if they
-  fit with our vision for wiserone.
-
-#### Submitting Code
-
-If you've identified a bug or have a specific code improvement in mind,
-we welcome your pull requests. Here's how to submit your code changes:
-
-- Fork the repo.
-- Clone the wiserone repo by running:
-  `git clone https://github.com/sebastienrousseau/wiserone`
-- Edit files in the `src/` folder. The `src/` folder contains the source
-  code for wiserone.
-- Submit a pull request, and we'll review and merge your changes if they
-  fit with our vision for wiserone.
-
-### Requirements for Contributions
-
-Every pull request must pass the CI gate before it can merge. The
-standards it enforces, and how to run each one locally, are in
-[DEVELOPMENT.md](DEVELOPMENT.md):
-
-- **Formatting:** `cargo fmt --all -- --check` (configuration in
-  `rustfmt.toml`).
-- **Lints:** `cargo clippy --all-targets --all-features -- -D warnings`,
-  with the stricter lint table in `Cargo.toml`. Warnings are errors.
-- **No unsafe code:** the crate is `#![forbid(unsafe_code)]`.
-- **Complexity:** every function stays within cyclomatic 10, cognitive
-  15, Halstead difficulty 30 and 60 lines (`make complexity`).
+- **Single gate:** `make verify` passes cleanly.
+- **Formatting:** `cargo fmt --all -- --check` (rules in `rustfmt.toml`).
+- **Lints:** `cargo clippy --locked --workspace --all-targets --all-features --no-deps -- -D warnings`. Warnings are errors.
+- **No unsafe code:** `[lints.rust] unsafe_code = "forbid"` is enforced
+  across every target in the crate.
+- **Complexity ceilings:** every function stays within cyclomatic <= 10,
+  cognitive <= 15, Halstead difficulty <= 30, and 60 SLOC, and every file
+  within 500 lines (`make complexity`).
+- **Dependencies:** add no third-party dependency of any kind (crate, CI
+  action, container image, or tool) without explicit maintainer approval
+  recorded in [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
+  (`make deps-check`).
 - **Minimum Rust:** changes must build and pass on Rust 1.89.0.
-- **Documentation:** public items are documented; Markdown passes
-  markdownlint and codespell.
+- **Documentation and licensing:** public Rust items are documented,
+  Markdown passes `markdownlint-cli2`, `codespell`, and `lychee`, and
+  `reuse lint` passes REUSE 3.3 compliance.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/)
-  (`feat:`, `fix:`, `docs:`, ...), one logical change per commit.
+  (`<type>: <subject>`, <= 50 characters, body wrapped at <= 72
+  characters, zero em dashes). Include an `Assisted-by: <agent>:<model>`
+  trailer when AI tooling assisted with the commit.
 
-### Developer Certificate of Origin
+## Developer Certificate of Origin
 
-Every commit must be signed off under the
+Every commit must carry a human `Signed-off-by:` trailer under the
 [Developer Certificate of Origin 1.1](https://developercertificate.org/):
-by adding a `Signed-off-by:` line you certify that you wrote the change,
-or otherwise have the right to submit it under the project's licences
-(Apache-2.0 OR MIT). Sign off with `git commit -s`, using your real name
-and an email address you control:
+by signing off (`git commit -s`) with your real name and an email address
+you control, you certify that you have the right to submit the work under
+the project's licences (`Apache-2.0 OR MIT`):
 
 ```text
 Signed-off-by: Jane Doe <jane@example.com>
 ```
 
-A sign-off is a personal certification: nobody may add one on another
-person's behalf. Pull requests with unsigned commits are asked to amend
-them (`git commit --amend -s`, or `git rebase --signoff`) before merging.
+A sign-off is a personal legal certification: automated agents and bots
+must never add a `Signed-off-by:` line in their own name or on another
+person's behalf.
 
-### Testing Policy
+## Testing Policy
 
-Tests are mandatory, not optional:
+Tests are mandatory:
 
-- **New functionality** must come with tests in the automated suite
-  (`tests/` or unit tests beside the code) that exercise it.
-- **Bug fixes** must add a regression test that fails without the fix.
-- **Coverage** may not drop below the 92% floor enforced in CI, and the
-  floor only moves up (see [docs/POLICIES.md](docs/POLICIES.md)).
-- Tests must not write into the project's own `docs/` directory; use the
-  `*_in` functions with a scratch directory
-  ([docs/TESTING.md](docs/TESTING.md)).
+- **New functionality** must ship in the same commit as automated tests
+  (`tests/` or in-module unit tests) exercising both happy and error paths.
+- **Bug fixes** must add a regression test (and a seed under
+  `fuzz/seeds/parse_corpus/` when parser/slug input is involved) that fails
+  without the fix.
+- **Coverage** may not drop below the **92%** floor enforced in CI, and the
+  floor only moves up (see [`docs/POLICIES.md`](docs/POLICIES.md)).
+- **Scratch isolation:** tests must never write into `./docs`; use
+  `generate_html_file_in` and `generate_sitemap_file_in` with a temporary
+  directory ([`docs/TESTING.md`](docs/TESTING.md)).
 
-A pull request that adds behaviour without a test is asked for one
-before review continues.
+## Code Review
 
-### Code Review
+Every change reaches `main` through a pull request. Reviewers verify:
 
-Every change reaches `main` through a pull request. Reviewers check:
-
-- **Correctness:** the change does what it claims, including error paths
-  and edge cases (empty corpus, bad paths, unusual input).
-- **Tests:** new behaviour and fixed bugs are covered, per the policy
-  above.
-- **Security:** input and output paths stay validated, no new `unsafe`,
-  no new network or filesystem access without a reason.
-- **Output stability:** changes to which quote is selected, page file
-  names or canonical URLs are called out as breaking.
-- **Scope:** one logical change, with a commit message explaining why.
-
-All CI checks and every review conversation must be resolved before
-merging; `main` is protected to enforce both.
-
-We hope that this guide has been helpful in explaining how you can
-contribute to wiserone. Thank you for your interest and involvement in our
-project!
-
-[1]: https://github.com/sebastienrousseau/wiserone
-[2]: https://github.com/sebastienrousseau/wiserone/issues/new
+- **Correctness:** edge cases (empty corpus, malformed CSV/JSON, path
+  traversal attempts, negative or extreme day numbers) fail or wrap
+  cleanly.
+- **Output stability:** changes to which quote `daily` selects, page
+  filenames, or canonical `/q/<slug>/` URLs are called out as breaking.
+- **Security and simplicity:** input/output validation and HTML/XML
+  escaping remain intact, with minimal, surgical code changes.
