@@ -18,4 +18,4 @@ wiserone.com first and are mirrored here (see
 
 Inactive ownership is addressed by transferring repository and crates.io
 ownership to a trusted contributor before any planned departure. The
-security contact is kept current in [`SECURITY.md`](.github/SECURITY.md).
+security contact is kept current in [`SECURITY.md`](SECURITY.md).

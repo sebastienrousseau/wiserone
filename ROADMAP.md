@@ -8,6 +8,9 @@ is no plan to grow it into a general tool, and no commercial plan. The
 aim is to keep it correct, secure and current with as little human time
 as possible.
 
+The authoritative compliance scorecard, findings, and milestone work
+packages live in [`docs/IMPLEMENTATION-PLAN.md`](docs/IMPLEMENTATION-PLAN.md).
+
 ## Automated upkeep
 
 - **Dependencies:** Dependabot opens updates; patch and minor updates
@@ -23,7 +26,7 @@ as possible.
 ## What still needs a person
 
 - **Security reports and real bugs**, handled per
-  [SECURITY.md](.github/SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+  [SECURITY.md](SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Releases**, cut from a tag signed with the maintainer's key, when code
   changes. Dependency-only updates need no release.
 - **Major dependency updates**, reviewed before merging.

@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+name: Bug report
+description: Something in wiserone behaves differently from its documentation.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security vulnerabilities go through `SECURITY.md`, never a public issue.
+  - type: input
+    id: version
+    attributes:
+      label: wiserone version
+      description: Output of `wiserone --version` or the crate version in `Cargo.toml`.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and Rust version
+      description: Output of `rustc --version` and your operating system.
+    validations:
+      required: true
+  - type: textarea
+    id: reproducer
+    attributes:
+      label: Minimal reproducer
+      description: The exact command or Rust snippet and corpus input that reproduces the defect.
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+    validations:
+      required: true

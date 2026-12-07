@@ -8,7 +8,7 @@
 - Documentation: start with the [README](README.md),
   [`docs/USER-GUIDE.md`](docs/USER-GUIDE.md) and the
   [API reference](https://docs.rs/wiserone).
-- Vulnerabilities: follow [SECURITY.md](.github/SECURITY.md); do not open
+- Vulnerabilities: follow [SECURITY.md](SECURITY.md); do not open
   a public issue.
 
 Community support is best-effort and carries no response-time guarantee.

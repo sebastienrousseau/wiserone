@@ -15,4 +15,5 @@ if [ "$shared" != "$(cat deny.toml)" ]; then
   exit 1
 fi
 cd fuzz
-cargo deny --locked check
+# shellcheck disable=SC2086
+cargo deny ${CARGO_DENY_FLAGS:-} --locked check ${CARGO_DENY_TARGETS:-}
