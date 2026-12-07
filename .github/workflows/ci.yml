@@ -491,7 +491,7 @@ jobs:
         run: |
           set -euo pipefail
           for d in a b; do
-            (cd "$d" && cargo package --offline --locked --no-verify -q)
+            (cd "$d" && cargo package --locked --no-verify -q)
             (cd "$d/target/package" && sha256sum -- *.crate) > "$d.sums"
           done
           cat a.sums
