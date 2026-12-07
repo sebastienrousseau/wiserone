@@ -43,20 +43,20 @@ path = "benches/performance_suite.rs"
 debug = true
 
 [dependencies]
-clap = { version = "4.6.4", features = ["env", "derive"] }
+clap = { version = "4.6.10", features = ["env", "derive"] }
 csv = "1.3.0"
-dtt = "0.0.11"
-oxml = { version = "0.0.13", default-features = false, features = ["std"] }
+dtt = "0.0.15"
+oxml = { version = "0.0.20", default-features = false, features = ["std"] }
 serde = { version = "1.0.209", features = ["derive"] }
-serde_json = "1.0.151"
-vrd = "0.0.12"
+serde_json = "1.0.157"
+vrd = "0.0.15"
 rlg = "0.0.23"
 
 # Ecosystem shared utilities
 
 [dev-dependencies]
-clap_complete = "4.5.67"
-clap_mangen = "0.3.3"
+clap_complete = "4.6.12"
+clap_mangen = "0.3.4"
 criterion = "0.8.2"
 mockall = "0.15.0"
 tempfile = "3.14.0"
