@@ -164,12 +164,14 @@ jobs:
             os: ubuntu-latest
             cross: true
           - target: i686-pc-windows-gnu
-            # Pinned: on ubuntu-26.04 the cross 0.2.5 windows-gnu image
-            # exits 1 with no output before cargo runs (its Wine setup
-            # fails), while every Linux target still builds there.
-            # 24.04 built both on 2026-11-05 (v0.0.21).
+            # Built with Ubuntu 24.04's host mingw-w64 rather than cross
+            # 0.2.5: cross's 2022 windows-gnu container ships an older
+            # mingw-w64 without libsynchronization.a (-lsynchronization,
+            # required by windows-link 0.101+ / Rust std).
             os: ubuntu-24.04
-            cross: true
+            cross: false
+            mingw_pkg: gcc-mingw-w64-i686-posix
+            mingw_prefix: i686-w64-mingw32
           - target: i686-pc-windows-msvc
             os: windows-latest
             cross: true
@@ -180,12 +182,14 @@ jobs:
             os: macos-latest
             cross: true
           - target: x86_64-pc-windows-gnu
-            # Pinned: on ubuntu-26.04 the cross 0.2.5 windows-gnu image
-            # exits 1 with no output before cargo runs (its Wine setup
-            # fails), while every Linux target still builds there.
-            # 24.04 built both on 2026-11-05 (v0.0.21).
+            # Built with Ubuntu 24.04's host mingw-w64 rather than cross
+            # 0.2.5: cross's 2022 windows-gnu container ships an older
+            # mingw-w64 without libsynchronization.a (-lsynchronization,
+            # required by windows-link 0.101+ / Rust std).
             os: ubuntu-24.04
-            cross: true
+            cross: false
+            mingw_pkg: gcc-mingw-w64-x86-64-posix
+            mingw_prefix: x86_64-w64-mingw32
           - target: x86_64-pc-windows-msvc
             os: windows-latest
             cross: true
@@ -264,16 +268,30 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-cargo-
 
+      - name: Install host MinGW-w64 toolchain
+        if: ${{ !matrix.cross }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y "${{ matrix.mingw_pkg }}" mingw-w64-common
+          sudo update-alternatives --set "${{ matrix.mingw_prefix }}-gcc" "/usr/bin/${{ matrix.mingw_prefix }}-gcc-posix"
+        shell: bash
+
       - name: Install cross
+        if: ${{ matrix.cross }}
         run: cargo install cross --locked
         shell: bash
 
       # Same invocation actions-rs/cargo@v1 made with use-cross: true, minus
       # the archived wrapper. cross falls back to cargo when the target
-      # needs no container.
+      # needs no container; windows-gnu uses host cargo + modern mingw-w64.
       - name: Build targets
         id: build-targets
-        run: cross build --verbose --workspace --release --target "$TARGET"
+        run: |
+          if [ "${{ matrix.cross }}" = "true" ]; then
+            cross build --locked --verbose --workspace --release --target "$TARGET"
+          else
+            cargo build --locked --verbose --workspace --release --target "$TARGET"
+          fi
         shell: bash
 
       # Package the binary for each target

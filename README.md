@@ -64,7 +64,7 @@
 
 ```toml
 [dependencies]
-wiserone = "0.0.23"
+wiserone = "0.0.24"
 ```
 
 ### As a command-line tool
@@ -81,7 +81,7 @@ completions for bash, zsh, fish, PowerShell, and elvish. Each asset carries
 a signed SLSA build-provenance attestation (see [`docs/VERIFY.md`](docs/VERIFY.md)):
 
 ```bash
-gh attestation verify wiserone-v0.0.23-x86_64-unknown-linux-gnu.tar.gz -R sebastienrousseau/wiserone
+gh attestation verify wiserone-v0.0.24-x86_64-unknown-linux-gnu.tar.gz -R sebastienrousseau/wiserone
 ```
 
 From source, using the `GNUmakefile` Unix contract (`PREFIX` defaults to
