@@ -92,11 +92,11 @@ elided_lifetimes_in_paths = "allow"
 non_camel_case_types = "allow"
 non_upper_case_globals = "allow"
 trivial_bounds = "allow"
-unsafe_code = "allow"
 
 missing_debug_implementations = "forbid"
 non_ascii_idents = "forbid"
 unreachable_pub = "forbid"
+unsafe_code = "forbid"
 
 dead_code = "deny"
 deprecated_in_future = "deny"
