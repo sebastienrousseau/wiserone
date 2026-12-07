@@ -58,7 +58,6 @@ rlg = "0.0.23"
 clap_complete = "4.6.12"
 clap_mangen = "0.3.4"
 criterion = "0.8.2"
-mockall = "0.15.0"
 tempfile = "3.14.0"
 
 [lib]
