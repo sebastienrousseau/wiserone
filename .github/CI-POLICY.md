@@ -28,10 +28,10 @@ The CI pipeline consists of multiple workflow files designed to enforce strict q
 
 ### 3. Test Coverage Policy
 
-- **Requirement**: 100% test coverage
-- **Tool**: `cargo-tarpaulin`
-- **Enforcement**: `--fail-under 100` flag
-- **No Exceptions**: All code paths must be tested
+- **Requirement**: 92% line coverage floor
+- **Tool**: `cargo-tarpaulin` (`--follow-exec --exclude-files '*macros.rs'`)
+- **Enforcement**: `--fail-under 92` flag
+- **Ratchet**: Floor only moves up (see `docs/POLICIES.md`)
 
 ### 4. Security Policy
 
@@ -185,7 +185,7 @@ cargo clippy --workspace --all-targets --all-features --no-deps -- -D warnings
 make lint
 ```
 
-#### "Coverage below 100%"
+#### "Coverage below 92%"
 
 ```bash
 # Generate detailed report
@@ -203,7 +203,7 @@ cargo audit
 # Check licenses
 cargo deny check
 
-# See .github/deny.toml for configuration
+# See deny.toml for configuration
 ```
 
 ### CI Debugging
@@ -256,7 +256,7 @@ To modify CI behavior:
 
 ### Quality Metrics
 
-- **Test Coverage**: Enforced at 100%
+- **Test Coverage**: Enforced at 92% floor
 - **Security Vulnerabilities**: Zero tolerance
 - **Code Quality**: Zero warnings policy
 
@@ -276,7 +276,7 @@ To modify CI behavior:
 
 ### Quality Assurance
 
-- **No Compromises**: Zero-warning and 100% coverage policies
+- **No Compromises**: Zero-warning and 92% coverage floor policies
 - **Automated Updates**: Nightly dependency maintenance
 - **Security First**: All security checks must pass
 
@@ -295,7 +295,7 @@ To modify CI behavior:
 | `make fmt-check` | Verify formatting | 2 min |
 | `make lint` | Clippy with zero warnings | 5 min |
 | `make test` | Full test suite | 10 min |
-| `make coverage` | 100% coverage check | 15 min |
+| `make coverage` | 92% coverage floor check | 15 min |
 | `make security` | Security audits | 5 min |
 | `make ci-local` | Full CI simulation | 25 min |
 

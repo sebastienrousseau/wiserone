@@ -1,0 +1,95 @@
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# REUSE 3.3 annotations for files that cannot carry inline SPDX comments
+# (JSON, CSV, HTML templates, binary images, generated lockfiles, and
+# repository config). Documented at https://reuse.software/spec-3.3/
+
+version = 1
+
+[[annotations]]
+path = [
+    ".cargo/config.toml",
+    ".clusterfuzzlite/**",
+    ".codespellrc",
+    ".compliance.yml",
+    ".deepsource.toml",
+    ".editorconfig",
+    ".gitignore",
+    ".markdownlint-cli2.jsonc",
+    "AUTHORS.md",
+    "Cargo.lock",
+    "Cargo.toml",
+    "CITATION.cff",
+    "complexity-baseline.json",
+    "CONTRIBUTING.md",
+    "dependency-baseline.json",
+    "deny.toml",
+    "fuzz/.gitignore",
+    "fuzz/Cargo.lock",
+    "fuzz/Cargo.toml",
+    "fuzz/deny.toml",
+    "fuzz/seeds/**",
+    "GNUmakefile",
+    "GOVERNANCE.md",
+    "index.html",
+    "KEYS.asc",
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "Makefile",
+    "_layouts/**",
+    "quotes/**",
+    "rustfmt.toml",
+    "SUPPORT.md",
+    "TEMPLATE.md",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2024-2026 Sebastien Rousseau"
+SPDX-License-Identifier = "Apache-2.0 OR MIT"
+
+[[annotations]]
+path = ".github/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2024-2026 Sebastien Rousseau"
+SPDX-License-Identifier = "Apache-2.0 OR MIT"
+
+[[annotations]]
+path = [
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CODE_OF_CONDUCT.md",
+    "DEVELOPMENT.md",
+    "README.md",
+    "ROADMAP.md",
+    "SECURITY.md",
+    "docs/**",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2024-2026 Sebastien Rousseau"
+SPDX-License-Identifier = "Apache-2.0 OR MIT"
+
+[[annotations]]
+path = [
+    "benches/**",
+    "build.rs",
+    "examples/**",
+    "fuzz/fuzz_targets/**",
+    "scripts/**",
+    "src/*.rs",
+    "src/figlet/mod.rs",
+    "tests/**",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2024-2026 Sebastien Rousseau"
+SPDX-License-Identifier = "Apache-2.0 OR MIT"
+
+[[annotations]]
+path = "src/figlet/standard.flf"
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "1993 Glenn Chappell",
+    "1993 Ian Chai",
+    "1994 John Cowan",
+    "1996 Paul Burton",
+]
+SPDX-License-Identifier = "LicenseRef-FIGlet-Standard"

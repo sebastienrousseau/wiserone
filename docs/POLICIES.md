@@ -74,7 +74,7 @@ the website at
 
 ## Security
 
-Reported via [`.github/SECURITY.md`](../.github/SECURITY.md). Two guarantees relevant to a tool that
+Reported via [`SECURITY.md`](../SECURITY.md). Two guarantees relevant to a tool that
 writes files:
 
 - Every output filename is validated before use: no `..`, no path

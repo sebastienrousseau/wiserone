@@ -356,7 +356,7 @@ model, trust boundaries and known limitations are in the
 [OpenSSF Best Practices](https://www.bestpractices.dev/projects/14988)
 self-assessment is public.
 
-Report vulnerabilities according to [`SECURITY.md`](.github/SECURITY.md).
+Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 
 ---
 

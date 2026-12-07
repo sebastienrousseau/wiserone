@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/sebastienrousseau/wiserone/security/advisories/new
+    about: Report privately, never in a public issue. See SECURITY.md.
+  - name: Read the documentation
+    url: https://docs.rs/wiserone
+    about: API reference; see SUPPORT.md and docs/USER-GUIDE.md for usage guides.
